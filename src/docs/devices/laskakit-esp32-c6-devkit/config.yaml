@@ -1,0 +1,56 @@
+substitutions:
+  name: laskakit-esp32-c6-devkit
+  friendly_name: LaskaKit ESP32-C6-DEVKit
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    - priority: 600
+      then:
+        - light.turn_on:
+            id: status_light
+            state: ON
+
+esp32:
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+switch:
+  - platform: gpio
+    pin: GPIO11
+    name: Peripheral power
+    initial_state: on
+    icon: "mdi:power-plug-outline"
+    disabled_by_default: true
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_light
+    channel_colors: GRB
+    pin: GPIO9
+    num_leds: 1
+    chipset: SK6812
+    name: "Indicator"
+    icon: "mdi:dock-top"
+    initial_state:
+      red: 99.6%
+      green: 52.9%
+      blue: 23.1%
+      color_mode: RGB
+      brightness: 42%
+
+binary_sensor:
+  - platform: gpio
+    name: Push button
+    icon: "mdi:dock-top"
+    on_press:
+      then:
+        - light.toggle: status_light
+    pin:
+      number: GPIO23
+      mode:
+        input: true
+        pullup: true
+      inverted: true
